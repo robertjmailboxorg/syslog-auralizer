@@ -2,7 +2,7 @@ syslog-auralizer
 
 Rewrite of https://github.com/the-real-neil/peep, inspired by https://www.usenix.org/legacy/publications/library/proceedings/lisa2000/full_papers/gilfix/gilfix_html/index.html .
 
-I developped this script on FreeBSD, using python 3.11.
+I developed this script on FreeBSD, using python 3.11.
 
 For my setup I stream to my icecast server using ffmpeg.
 
