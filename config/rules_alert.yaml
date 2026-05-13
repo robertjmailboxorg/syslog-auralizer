@@ -1,0 +1,6 @@
+rules:
+  - name: "emerg catch-all"
+    match: {}        # matcht alles in dit logbestand
+    sound: 71034__manuel-calurano__20081208_1952_monfrague_murcielagobuitre_edited.ogg 
+    volume: 0.4
+    cooldown: 07

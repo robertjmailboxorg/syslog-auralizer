@@ -1,0 +1,175 @@
+# =============================================================================
+# syslog-auralizer — rules.yaml
+# =============================================================================
+#
+# SOUND PATHS: relative to --sounds-dir (default: .)
+# Put your .ogg/.mp3/.wav files there and update paths below.
+#
+# All sound files should be OGG Vorbis or MP3.
+# Recommended free sources:
+#   - https://freesound.org  (CC0 / CC BY)
+#   - https://www.xeno-canto.org  (bird calls, CC BY)
+#   - https://soundbible.com
+#
+
+# -----------------------------------------------------------------------------
+# AMBIENT LAYERS
+# Three states: calm / uneasy / alarm
+# The auralizer loops these continuously and crossfades between states
+# based on how many events have fired in the last `escalation.window_seconds`.
+# -----------------------------------------------------------------------------
+ambient:
+  default:  sounds/ambient_night_calm.ogg     # fallback if state track missing
+  calm:     sounds/ambient_night_calm.ogg     # crickets, frogs, gentle wind
+  uneasy:   sounds/ambient_wind_rising.ogg    # rising wind, unsettled forest
+  alarm:    sounds/ambient_storm.ogg          # heavy rain, thunder
+  volume_db: -8                               # ambient base volume
+
+# -----------------------------------------------------------------------------
+# ESCALATION
+# Controls when the ambient layer shifts from calm → uneasy → alarm
+# -----------------------------------------------------------------------------
+escalation:
+  window_seconds: 60      # count events in this rolling window
+  uneasy_at: 5            # ≥5 events in window → uneasy
+  alarm_at:  15           # ≥15 events in window → alarm
+  decay_seconds: 120      # after last event, how long before calm returns
+
+# -----------------------------------------------------------------------------
+# EVENT RULES
+# Evaluated top-to-bottom; first match wins (unless `continue: true`).
+#
+# match fields (all optional, ANDed together):
+#   severity:   list of levels to match
+#               levels: emergency, alert, critical, error, warning,
+#                       notice, informational, debug
+#   message:    regex applied to the log message (case-insensitive)
+#   tag:        regex applied to the syslog tag/program name
+#   host:       regex applied to the hostname
+#
+# rule fields:
+#   sound:      path to sound file (relative to --sounds-dir)
+#   volume:     0.0–1.0 (default 1.0)
+#   cooldown:   seconds before this rule can fire again (default 0)
+#   continue:   if true, keep matching further rules (default false)
+# -----------------------------------------------------------------------------
+rules:
+
+  # ---------- CRITICAL / EMERGENCY ----------------------------------------
+
+  - name: "kernel panic / OOM"
+    match:
+      severity: [emergency, alert, critical]
+      message: "kernel panic|oom.killer|out of memory|killed process"
+    sound:    sounds/elephant_trumpet.ogg
+    volume:   1.0
+    cooldown: 30
+
+  - name: "hardware error"
+    match:
+      severity: [emergency, alert, critical, error]
+      message: "hardware error|machine check|mcelog|edac|uncorrected|disk failure|drive failure|raid.*degraded|smartd.*error"
+    sound:    sounds/raven_alarm.ogg
+    volume:   1.0
+    cooldown: 60
+
+  - name: "generic critical"
+    match:
+      severity: [emergency, alert, critical]
+    sound:    sounds/owl_screech.ogg
+    volume:   0.9
+    cooldown: 15
+
+  # ---------- ERRORS -------------------------------------------------------
+
+  - name: "database down"
+    match:
+      severity: [error, critical]
+      message: "postgres|mysql|mariadb|redis|mongodb"
+      # also matches "connection refused", "could not connect", etc.
+    sound:    sounds/elephant_trumpet.ogg
+    volume:   0.85
+    cooldown: 45
+
+  - name: "service crashed / failed to start"
+    match:
+      severity: [error]
+      message: "failed to start|segfault|core dumped|service.*failed|unit.*failed"
+    sound:    sounds/raven_alarm.ogg
+    volume:   0.8
+    cooldown: 20
+
+  - name: "authentication failure"
+    match:
+      severity: [error, warning]
+      message: "authentication failure|failed password|invalid user|refused connect|too many authentication"
+    sound:    sounds/woodpecker.ogg
+    volume:   0.7
+    cooldown: 10
+
+  - name: "network unreachable / interface down"
+    match:
+      severity: [error, warning, notice]
+      message: "network unreachable|no route to host|link.*down|interface.*down|carrier lost"
+    sound:    sounds/rook_call.ogg
+    volume:   0.8
+    cooldown: 30
+
+  - name: "generic error"
+    match:
+      severity: [error]
+    sound:    sounds/frog_croak.ogg
+    volume:   0.6
+    cooldown: 5
+
+  # ---------- WARNINGS -----------------------------------------------------
+
+  - name: "disk space warning"
+    match:
+      severity: [warning, error]
+      message: 'disk.*\d{2,3}\s*%|filesystem.*full|no space left|disk usage'
+    sound:    sounds/rook_call.ogg
+    volume:   0.75
+    cooldown: 60
+
+  - name: "high load / swap"
+    match:
+      severity: [warning]
+      message: "load average|swap.*high|memory.*low|thrashing"
+    sound:    sounds/woodpecker.ogg
+    volume:   0.6
+    cooldown: 30
+
+  - name: "certificate / TLS warning"
+    match:
+      severity: [warning, error]
+      message: "certificate.*expir|ssl.*error|tls.*error|handshake.*fail"
+    sound:    sounds/distant_owl.ogg
+    volume:   0.55
+    cooldown: 300   # cert warnings repeat a lot, long cooldown
+
+  - name: "generic warning"
+    match:
+      severity: [warning]
+    sound:    sounds/distant_owl.ogg
+    volume:   0.5
+    cooldown: 8
+
+  # ---------- NOTICE -------------------------------------------------------
+
+  - name: "service restart / reload"
+    match:
+      severity: [notice]
+      message: "restarted|reloaded|started|stopped"
+    sound:    sounds/cricket_chirp.ogg
+    volume:   0.3
+    cooldown: 3
+
+  # info/debug produce no sound — they only contribute to the ambient layer
+  # if you want a subtle tick for info, uncomment:
+  # - name: "info tick"
+  #   match:
+  #     severity: [informational]
+  #   sound:    sounds/leaf_rustle.ogg
+  #   volume:   0.15
+  #   cooldown: 2

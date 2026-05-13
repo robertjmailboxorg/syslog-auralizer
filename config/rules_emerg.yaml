@@ -1,0 +1,13 @@
+rules:
+  - name: "emerg catch-all"
+    match: {}        # matcht alles in dit logbestand
+    sound: 571273__princeofworms__hawkeagle-cry-distant.mp3 
+    volume: 0.7
+    cooldown: 10
+
+#  - name: "emerg mail van root"
+#    match:
+#      tag:     '^dma'
+#      message: 'new mail from user root'
+#    sound: different-alarm.mp3
+#    volume: 0.8

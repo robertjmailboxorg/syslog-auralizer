@@ -1,0 +1,15 @@
+rules:
+  - name: "warning catch-all"
+    match:         # matcht alles in dit logbestand
+      exclude:
+        - 'Unable to getenv for pid 1'
+    sound: 54083__digifishmusic__peregrine_falcon_2_edited.ogg 
+    volume: 0.8
+    cooldown: 11
+
+#  - name: "emerg mail van root"
+#    match:
+#      tag:     '^dma'
+#      message: 'new mail from user root'
+#    sound: different-alarm.mp3
+#    volume: 0.8
