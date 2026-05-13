@@ -10,7 +10,7 @@ To run, use
 
 cd /opt/peep/syslog-auralizer
 
-python3.11 auralizer_v202605131627.py \
+python3.11 auralizer.py \
   --config config/rules.yaml \
   --log /var/log/messages \
   --log /var/log/maillog \
