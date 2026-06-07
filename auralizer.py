@@ -532,7 +532,7 @@ class Mixer:
             remaining = next_chunk_at - time.monotonic()
             if remaining > 0:
                 time.sleep(remaining)
-            elif remaining < -0.5:
+            elif remaining < -0.15:
                 log.warning("Mixer fell %.0f ms behind, resetting clock", -remaining * 1000)
                 new_start = time.monotonic()
                 # Verfijnde purge: gooi alleen entries weg die ouder zijn dan
@@ -544,7 +544,7 @@ class Mixer:
                     while self._event_times and self._event_times[0] < cutoff:
                         self._event_times.popleft()
                 loop_start = new_start
-                chunk_index = 0
+                chunk_index = 1
 
 
 # ---------------------------------------------------------------------------
